@@ -1,0 +1,12 @@
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-muted) 25%, #f6f8f9 37%, var(--surface-muted) 63%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}

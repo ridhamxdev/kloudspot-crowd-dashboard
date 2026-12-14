@@ -1,0 +1,51 @@
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--text-2);
+
+  svg {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+
+  select {
+    max-width: 280px;
+    padding: 8px 32px 8px 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%235b666b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        no-repeat right 10px center,
+      var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    appearance: none;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+
+    &:hover {
+      border-color: var(--brand-600);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--brand-600);
+      box-shadow: 0 0 0 3px var(--brand-100);
+    }
+  }
+}
+
+.retry {
+  padding: 8px 12px;
+  border: 1px solid var(--critical);
+  border-radius: var(--radius-sm);
+  background: var(--critical-bg);
+  color: var(--critical);
+  font-size: 13px;
+}

@@ -1,0 +1,67 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.page,
+.arrow {
+  position: relative;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.2s,
+    color 0.2s;
+
+  &:hover:not(:disabled) {
+    background: var(--brand-50);
+    color: var(--brand-800);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.arrow {
+  font-size: 20px;
+  line-height: 1;
+}
+
+// Underline grows from the centre for the current page.
+.page::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--brand-600);
+  transform: scaleX(0);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.current {
+  color: var(--text);
+  font-weight: 600;
+
+  &::after {
+    transform: scaleX(1);
+  }
+}
+
+.gap {
+  padding: 0 4px;
+  color: var(--text-3);
+}

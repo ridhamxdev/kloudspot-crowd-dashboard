@@ -1,0 +1,15 @@
+.wrap {
+  display: block;
+}
+
+.summary {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.loading {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
