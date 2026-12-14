@@ -1,12 +1,18 @@
 import { useDashboard } from '../../dashboard/DashboardContext'
-import { formatDate, todayIn } from '../../lib/time'
+import { formatDate, shiftDate, todayIn } from '../../lib/time'
 import { CalendarIcon } from './icons'
 import styles from './PageHeader.module.scss'
 
-/** Page title + the shared date filter (a native date input: accessible and mobile-friendly). */
+/**
+ * Page title + the shared date filter: a segmented control with one-tap
+ * "Today" / "Yesterday" and a calendar for any other day (native date input:
+ * accessible, and the OS picker on phones).
+ */
 export function PageHeader({ title }: { title: string }) {
-  const { site, date, isToday, setDate } = useDashboard()
+  const { site, date, setDate } = useDashboard()
   const today = todayIn(site?.timezone ?? 'UTC')
+  const yesterday = shiftDate(today, -1)
+  const custom = date !== today && date !== yesterday
 
   return (
     <div className={styles.header}>
@@ -22,21 +28,27 @@ export function PageHeader({ title }: { title: string }) {
         )}
       </div>
 
-      <div className={styles.filters} role="group" aria-label="Date filter">
-        <label className={`${styles.date} ${isToday ? '' : styles.custom}`}>
+      <div className={styles.segmented} role="group" aria-label="Date">
+        {[
+          { label: 'Today', value: today },
+          { label: 'Yesterday', value: yesterday },
+        ].map((opt) => (
+          <button
+            key={opt.label}
+            type="button"
+            className={styles.segment}
+            aria-pressed={date === opt.value}
+            onClick={() => setDate(opt.value)}
+          >
+            {opt.label}
+          </button>
+        ))}
+        <label className={`${styles.segment} ${styles.date}`} data-active={custom || undefined}>
           <CalendarIcon />
-          <span className={styles.dateText}>{isToday ? 'Today' : formatDate(date)}</span>
+          <span>{custom ? formatDate(date) : 'Pick date'}</span>
           <span className="sr-only">Select date</span>
           <input type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} />
-          <svg className={styles.chevron} viewBox="0 0 24 24" width="16" height="16" aria-hidden>
-            <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
         </label>
-        {!isToday && (
-          <button type="button" className={styles.today} onClick={() => setDate(today)} aria-label="Back to today">
-            Today
-          </button>
-        )}
       </div>
     </div>
   )

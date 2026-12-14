@@ -1,33 +1,60 @@
-.sectionTitle {
-  margin: 4px 0 12px;
-  font-size: 17px;
-  font-weight: 600;
-}
-
+/* Bento grid: a wide hero KPI, two compact KPIs. */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 16px;
 }
 
+.heroCard {
+  min-height: 210px;
+}
+
 .block {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
+}
+
+.asideRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--text-2);
+  font-size: 12px;
+
+  strong {
+    color: var(--text);
+  }
 }
 
 .demographics {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 2.4fr);
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
   gap: 16px;
 }
 
 @media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .heroCard {
+    grid-column: 1 / -1;
+  }
+
   .demographics {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .kpis {
     grid-template-columns: 1fr;
   }

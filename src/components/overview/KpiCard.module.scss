@@ -2,58 +2,62 @@
 
 .card {
   position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   padding: 18px 20px;
   overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   transition:
     transform 0.25s var(--ease-out),
-    box-shadow 0.25s var(--ease-out);
-
-  // Brand accent bar that grows in on hover.
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--brand-600);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.3s var(--ease-out);
-  }
+    box-shadow 0.25s var(--ease-out),
+    border-color 0.25s;
 
   &:hover {
     transform: translateY(-2px);
+    border-color: var(--brand-100);
     box-shadow: var(--shadow-md);
-
-    &::before {
-      transform: scaleY(1);
-    }
   }
 }
 
-.label {
+/* Hero: tinted surface + soft brand glow, room for a sparkline at the bottom. */
+.hero {
+  padding-bottom: 0;
+  background: radial-gradient(120% 90% at 100% 0%, var(--brand-50), transparent 60%), var(--surface);
+
+  .value {
+    font-size: 48px;
+  }
+}
+
+.head {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
-  font-weight: 500;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
 }
 
 .live {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
+  gap: 6px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: var(--critical-bg);
   color: var(--critical);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .liveDot {
@@ -61,38 +65,61 @@
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  color: var(--critical);
   animation: pulse-ring 1.6s ease-out infinite;
+}
+
+.body {
+  flex: 1;
 }
 
 .value {
   margin: 8px 0 10px;
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
-.delta {
+.meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--text-2);
+  gap: 8px;
+  font-size: 12px;
 }
 
-.trend {
-  flex: none;
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.up .trend {
+.up {
+  background: var(--good-bg);
   color: var(--good);
 }
 
-.down .trend {
+.down {
+  background: var(--critical-bg);
   color: var(--critical);
 }
 
-.flat .trend {
+.flat {
+  background: var(--surface-muted);
+  color: var(--text-2);
+}
+
+.compare {
+  color: var(--text-3);
+}
+
+.caption {
+  margin-top: 10px;
+  font-size: 12px;
   color: var(--text-3);
 }

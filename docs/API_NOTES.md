@@ -15,7 +15,7 @@ Protected endpoints need `Authorization: Bearer <token>`. Without it they return
 
 ## Sites
 
-`GET /api/sites` returns an array of `{ siteId, name, city, country, timezone, zones[] }`. There are three sites: Dubai Mall (`Asia/Dubai`), San Francisco International Airport (`America/Los_Angeles`) and Phoenix Marketcity Bengaluru (`Asia/Kolkata`).
+`GET /api/sites` returns an array of `{ siteId, name, city, country, timezone, zones[] }`. The list has grown during the assessment: at first three sites, Dubai Mall (`Asia/Dubai`), San Francisco International Airport (`America/Los_Angeles`) and Phoenix Marketcity Bengaluru (`Asia/Kolkata`), and later five, adding Tokyo Station (`Asia/Tokyo`) and Marina Bay Sands (`Asia/Singapore`). The UI reads the list at runtime and hard-codes nothing.
 
 ## Analytics
 

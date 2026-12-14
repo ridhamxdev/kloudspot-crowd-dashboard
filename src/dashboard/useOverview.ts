@@ -44,6 +44,8 @@ export interface KpiData {
   footfallPrev: number
   avgDwell: number
   avgDwellPrev: number
+  /** Completed visits behind the dwell average. */
+  dwellRecords: number
 }
 
 /** Footfall and dwell for the day and the comparison window. */
@@ -62,6 +64,7 @@ export function useKpis(site: Site | null, date: string, isToday: boolean) {
         footfallPrev: ffPrev.footfall,
         avgDwell: dw.avgDwellMinutes,
         avgDwellPrev: dwPrev.avgDwellMinutes,
+        dwellRecords: dw.dwellRecords,
       }
     },
     [site?.siteId, date, isToday],

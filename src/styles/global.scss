@@ -1,45 +1,55 @@
 /*
  * Design tokens + base styles.
- * Colours follow the Figma prototype (deep teal brand). Chart series colours
- * were checked with a colour-vision-deficiency validator: male/female pass
- * CVD separation and 3:1 contrast on white.
+ *
+ * Two themes share one set of variable names: light (default) and dark
+ * (`<html data-theme="dark">`, set before first paint by a script in index.html).
+ * Chart series colours were checked with a colour-vision-deficiency validator
+ * against each theme's surface (see components/charts/theme.ts).
  */
 
 :root {
   /* Brand */
-  --brand-900: #073f3b;
+  --brand-900: #062f2c;
   --brand-800: #0b5f59;
   --brand-700: #0d7068;
   --brand-600: #12857c;
-  --brand-100: #d7efec;
-  --brand-50: #eef8f7;
+  --brand-100: #d5efeb;
+  --brand-50: #edf8f6;
+  --accent: #e8793a;
+  /* Solid actions and the nav rail keep deep teal in both themes. */
+  --action: #0d7068;
+  --action-hover: #0b5f59;
+  --on-action: #ffffff;
+  --rail-1: #062f2c;
+  --rail-2: #0b5f59;
 
-  /* Surfaces & text */
-  --bg: #f4f6f7;
+  /* Surfaces & text (cool "ink" neutrals) */
+  --bg: #f3f5f8;
+  --bg-dot: rgb(15 40 60 / 0.06);
   --surface: #ffffff;
-  --surface-muted: #ebeeef;
-  --border: #e2e6e8;
-  --text: #1c2326;
-  --text-2: #5b666b;
-  --text-3: #8a9499;
-
-  /* Data series (validated pair) */
-  --series-1: #00897b; /* occupancy / male */
-  --series-2: #d9702f; /* female */
+  --surface-2: #f8fafb;
+  --surface-muted: #eaeef1;
+  --shimmer: #f6f8fa;
+  --border: #e3e8ec;
+  --text: #121a21;
+  --text-2: #56636d;
+  --text-3: #8794a0;
+  --topbar-bg: rgb(255 255 255 / 0.82);
+  --on-status: #ffffff;
 
   /* Status (reserved: never reused as a series colour) */
   --good: #1f8a4c;
-  --warn: #c97a00;
+  --warn: #b86e00;
   --critical: #c0322b;
   --good-bg: #e3f4ea;
   --warn-bg: #fdf1dc;
   --critical-bg: #fbe5e3;
 
-  --radius: 10px;
-  --radius-sm: 6px;
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
-  --shadow-md: 0 8px 24px rgb(16 24 40 / 0.08);
-  --shadow-lg: 0 24px 48px rgb(16 24 40 / 0.18);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.04);
+  --shadow-md: 0 10px 30px rgb(16 24 40 / 0.08);
+  --shadow-lg: 0 24px 60px rgb(16 24 40 / 0.18);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --sidebar-w: 248px;
@@ -47,15 +57,66 @@
 
   color-scheme: light;
   font-family:
-    'IBM Plex Sans',
+    'Plus Jakarta Sans',
     system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
     sans-serif;
   color: var(--text);
-  background: var(--bg);
+  background-color: var(--bg);
+  // Faint dot grid: gives the canvas texture without competing with data.
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] {
+  --brand-100: #1b4542;
+  --brand-50: #11302e;
+  --brand-600: #2bb3a3;
+  --brand-700: #39c2b1;
+  --brand-800: #7ad9cc;
+
+  --bg: #0b1114;
+  --bg-dot: rgb(255 255 255 / 0.045);
+  --surface: #121b1f;
+  --surface-2: #162126;
+  --surface-muted: #1c282d;
+  --shimmer: #24343a;
+  --border: #233237;
+  --text: #e7eef0;
+  --text-2: #a2b1b6;
+  --text-3: #74868c;
+  --topbar-bg: rgb(18 27 31 / 0.82);
+  --action: #2bb3a3;
+  --action-hover: #39c2b1;
+  --on-action: #04201d;
+  --rail-1: #071416;
+  --rail-2: #0c2a29;
+
+  --good: #4cc27f;
+  --warn: #f0a63a;
+  --critical: #f16a60;
+  --good-bg: #133524;
+  --warn-bg: #3a2a10;
+  --critical-bg: #3d1a18;
+  --on-status: #0b1114;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}
+
+// Smooth cross-fade when switching themes (not on first paint).
+:root.theme-transition,
+:root.theme-transition * {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease !important;
 }
 
 *,

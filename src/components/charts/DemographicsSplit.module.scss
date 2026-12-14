@@ -1,0 +1,79 @@
+@keyframes pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+}
+
+.wrap {
+  display: grid;
+  gap: 18px;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px 6px;
+  justify-items: center;
+  padding: 6px 4px 0;
+}
+
+.person {
+  width: 100%;
+  max-width: 22px;
+  height: auto;
+  animation: pop-up 0.45s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+  transition: transform 0.2s var(--ease-out);
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.statLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.pct {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.avg {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.note {
+  font-size: 12px;
+  color: var(--text-3);
+}

@@ -1,0 +1,56 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--surface-muted);
+  }
+
+  svg {
+    overflow: visible;
+    transition: transform 0.5s var(--ease-out);
+  }
+}
+
+.core {
+  transition: r 0.45s var(--ease-out);
+}
+
+.bite {
+  // Off to the side in light mode; slides in to carve a crescent in dark mode.
+  transform: translate(8px, -8px);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.rays {
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.45s var(--ease-out),
+    opacity 0.3s;
+}
+
+.dark {
+  svg {
+    transform: rotate(-40deg);
+  }
+
+  .core {
+    r: 8px;
+  }
+
+  .bite {
+    transform: none;
+  }
+
+  .rays {
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+}

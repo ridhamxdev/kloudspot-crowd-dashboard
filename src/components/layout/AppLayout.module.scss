@@ -1,38 +1,112 @@
 @use '../../styles/motion' as *;
 
+$rail-w: 76px;
+$mobile: 960px;
+
 .shell {
-  display: flex;
   min-height: 100vh;
 }
 
 /* ---------- Sidebar ---------- */
 
 .sidebar {
-  position: sticky;
-  top: 0;
-  flex: none;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
   display: flex;
   flex-direction: column;
-  width: var(--sidebar-w);
-  height: 100vh;
+  width: $rail-w;
   padding: 18px 12px;
+  overflow: hidden;
   color: #fff;
   // Layered gradients stand in for the design's textured teal panel.
   background:
     radial-gradient(120% 60% at 0% 100%, rgb(18 133 124 / 0.55), transparent 60%),
     radial-gradient(80% 50% at 100% 0%, rgb(255 255 255 / 0.06), transparent 60%),
-    linear-gradient(180deg, var(--brand-900), var(--brand-800));
-  z-index: 20;
+    linear-gradient(180deg, var(--rail-1), var(--rail-2));
+  transition:
+    width 0.32s var(--ease-out),
+    box-shadow 0.32s var(--ease-out);
+}
+
+// Expanded by hover intent (JS), pin, or keyboard focus inside the rail.
+.expanded,
+.sidebar:focus-within {
+  width: var(--sidebar-w);
+}
+
+// Floating over content (not pinned) gets a shadow to read as an overlay.
+.expanded:not(.pinned),
+.sidebar:focus-within:not(.pinned) {
+  box-shadow: 12px 0 32px rgb(7 20 22 / 0.25);
+}
+
+/* Text fades in only once there's room for it; it stays in the DOM for screen readers. */
+.label {
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s var(--ease-out);
+}
+
+.expanded .label,
+.sidebar:focus-within .label {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 10px 22px;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 0 22px 11px;
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
+
+  > svg {
+    flex: none;
+  }
+}
+
+.pin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: rgb(255 255 255 / 0.7);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    background 0.2s,
+    transform 0.25s var(--ease-out);
+
+  &:hover {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+  }
+
+  &[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.18);
+    color: #fff;
+    transform: rotate(-30deg);
+  }
+}
+
+.expanded .pin,
+.sidebar:focus-within .pin {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .nav {
@@ -46,9 +120,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 11px 14px;
+  min-height: 44px;
+  padding: 0 0 0 14px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -58,13 +133,20 @@
   text-decoration: none;
   transition:
     background 0.2s,
-    color 0.2s,
-    transform 0.2s var(--ease-out);
+    color 0.2s;
+
+  > svg {
+    flex: none;
+    transition: transform 0.25s var(--ease-out);
+  }
 
   &:hover {
     background: rgb(255 255 255 / 0.08);
     color: #fff;
-    transform: translateX(2px);
+
+    > svg {
+      transform: scale(1.08);
+    }
   }
 
   // Active indicator bar slides in from the left.
@@ -72,8 +154,8 @@
     content: '';
     position: absolute;
     left: 0;
-    top: 8px;
-    bottom: 8px;
+    top: 10px;
+    bottom: 10px;
     width: 3px;
     border-radius: 2px;
     background: #fff;
@@ -94,10 +176,17 @@
 /* ---------- Main column ---------- */
 
 .main {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: $rail-w;
+  transition: margin-left 0.32s var(--ease-out);
+}
+
+// Pinned: the sidebar takes real space, so content moves over once.
+.shellPinned .main {
+  margin-left: var(--sidebar-w);
 }
 
 .topbar {
@@ -109,7 +198,7 @@
   gap: 14px;
   height: var(--topbar-h);
   padding: 0 24px;
-  background: rgb(255 255 255 / 0.92);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
@@ -137,7 +226,7 @@
 .topActions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -146,6 +235,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
+  margin-left: 6px;
   border-radius: 50%;
   background: var(--brand-100);
   color: var(--brand-800);
@@ -163,19 +253,35 @@
   animation: fade-in 0.35s ease-out both;
 }
 
-/* ---------- Narrow screens: sidebar becomes an off-canvas drawer ---------- */
+/* ---------- Narrow screens: the sidebar becomes an off-canvas drawer ---------- */
 
-@media (max-width: 960px) {
-  .sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
+@media (max-width: $mobile) {
+  .sidebar,
+  .expanded,
+  .sidebar:focus-within {
+    width: var(--sidebar-w);
+    box-shadow: var(--shadow-lg);
     transform: translateX(-100%);
     transition: transform 0.3s var(--ease-out);
-    box-shadow: var(--shadow-lg);
   }
 
-  .open {
+  // Must out-rank `.sidebar:focus-within` above, or focusing a link would hide the drawer.
+  .sidebar.open {
     transform: none;
+  }
+
+  .label {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pin {
+    display: none;
+  }
+
+  .main,
+  .shellPinned .main {
+    margin-left: 0;
   }
 
   .scrim {

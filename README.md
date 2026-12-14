@@ -6,7 +6,7 @@ Built for the Kloudspot Frontend Software Engineer technical assessment.
 
 |               |                                                                                                           |
 | ------------- | --------------------------------------------------------------------------------------------------------- |
-| **Live demo** | _add your Vercel URL here_                                                                                |
+| **Live demo** | **https://kloudspot-crowd-dashboard-omega.vercel.app**                                                    |
 | **Stack**     | React 19 · TypeScript (strict) · Vite · React Router · Axios · Recharts · Socket.IO client · SCSS Modules |
 | **Quality**   | ESLint · Prettier · Vitest + React Testing Library (33 tests)                                             |
 
@@ -163,7 +163,16 @@ Each component sits next to its `.module.scss` file, and tests sit next to the c
 
 ## Design & motion
 
-The layout follows the Figma prototype: a teal sidebar, a top bar with site selector and bell, KPI cards, an occupancy chart, a demographics row, and an alerts drawer.
+It keeps the prototype's screens and the information on them, in its own visual language:
+
+- **Light and dark themes.** A toggle with a sun-to-moon animation. The saved choice, or the operating system's setting, is applied before the first paint, so the page never flashes. Both themes share one set of design tokens.
+- **Icon-rail navigation.** On desktop the sidebar is a slim rail that expands over the content on hover, with a short delay so it doesn't flicker, or on keyboard focus. It can be pinned open, and the content never shifts. On mobile it's an off-canvas drawer.
+- **Bento overview.** A large live-occupancy card with a trend sparkline and the day's peak; compact footfall and dwell cards with coloured change badges and supporting figures (entries per hour, completed visits).
+- **"Who's visiting" unit chart.** 20 people icons, each about 5% of visitors, instead of a donut, plus the average number present per hour.
+- **Busiest-hour insight.** A chip on the occupancy chart and a peak marker on the line.
+- **Segmented date control.** Today, Yesterday, or any date from the calendar.
+- **Login.** A split screen with an animated crowd-flow illustration: dots streaming through a gate.
+- **Type.** Plus Jakarta Sans with tabular figures, a faint dot-grid canvas, and 14px-radius cards.
 
 Motion is used to support the content:
 
@@ -178,7 +187,7 @@ Motion is used to support the content:
 | Login                       | Slow-moving background blobs, card rises in, error message shakes, spinner on submit          |
 | Loading                     | Shimmering skeletons                                                                          |
 
-**Colour.** Chart colours were checked with a colour-vision-deficiency validator. The design's two teals for male and female were too similar to tell apart and too faint on white, so male uses brand teal `#00897B` and female uses orange `#D9702F`. That pair passes colour-blind separation and 3:1 contrast. Status colours (good, warning, critical) are kept for severity and trends and never reused for data series.
+**Colour.** Chart colours were checked with a colour-vision-deficiency validator, separately for each theme against that theme's card colour. Light uses `#00897B` and `#D9702F`; dark uses `#2BB3A3` and `#E8793A`. Each pair passes the lightness, chroma, colour-blind separation and 3:1 contrast checks. Status colours (good, warning, critical) are kept for severity and trends and never reused for data series.
 
 ## Accessibility
 

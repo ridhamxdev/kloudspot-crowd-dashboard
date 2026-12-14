@@ -46,15 +46,15 @@
   padding: 8px 16px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--brand-700);
-  color: #fff;
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 500;
   transition:
     background 0.2s,
     transform 0.2s var(--ease-out);
 
   &:hover {
-    background: var(--brand-800);
+    background: var(--action-hover);
     transform: translateY(-1px);
   }
 }
