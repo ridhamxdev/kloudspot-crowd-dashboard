@@ -8,7 +8,7 @@ Built for the Kloudspot Frontend Software Engineer technical assessment.
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | **Live demo** | _add your Vercel URL here_                                                                                |
 | **Stack**     | React 19 · TypeScript (strict) · Vite · React Router · Axios · Recharts · Socket.IO client · SCSS Modules |
-| **Quality**   | ESLint · Prettier · Vitest + React Testing Library (30 tests)                                             |
+| **Quality**   | ESLint · Prettier · Vitest + React Testing Library (33 tests)                                             |
 
 ---
 
@@ -42,12 +42,13 @@ Built for the Kloudspot Frontend Software Engineer technical assessment.
 - KPI cards for **Live Occupancy**, **Today's Footfall** and **Avg Dwell Time**, each compared with yesterday. Numbers count up on load.
 - **Occupancy timeline**: hourly averages across the whole day, with a **LIVE** marker at the current time.
 - **Demographics**: a male/female donut and a male-vs-female trend chart.
-- Site switcher and date picker. Today is calculated in the **site's own timezone**.
+- **Site picker:** an accessible custom listbox showing each site's city, country and timezone, operable by keyboard. Plus a **date filter** with a one-tap _Today_ reset. Today is calculated in the **site's own timezone**.
 - If a day has no data, an empty state offers **"Jump to latest data"**, found by asking the API for its newest record.
 
 **Crowd Entries**
 
 - Paginated table (10 per page) with visitor, sex, entry, exit and dwell time. Visitors still inside are labelled **Inside**.
+- On phones, each row becomes a compact labelled card, so there's no sideways scrolling.
 - Pagination with ellipses (`‹ 1 2 3 4 … 500 ›`). The current page stays visible, dimmed, while the next one loads, so the layout doesn't jump.
 
 **Real-time (Socket.IO)**
@@ -181,7 +182,7 @@ Motion is used to support the content:
 
 ## Accessibility
 
-- Everything works with the keyboard: visible focus rings, a native `<select>` for the site, and a native date picker.
+- Everything works with the keyboard: visible focus rings, a WAI-ARIA site picker (arrows, Home/End, Enter, Escape) and a native date picker.
 - The alerts drawer is a labelled dialog. Escape closes it, focus moves in when it opens and back to the bell when it closes, and the closed drawer is `inert`.
 - Every chart includes a visually hidden data table for screen readers. Count-up numbers expose only the final value.
 - Form errors are linked to their fields (`aria-invalid` and `aria-describedby`) and announced (`role="alert"`).
@@ -201,6 +202,7 @@ npm run test
 | `live/normalise.test.ts`      | Socket payload parsing, alternative field names, rejecting bad payloads                                                                                              |
 | `test/auth.test.tsx`          | Redirect to login, empty-field validation, server error shown inline, password toggle, successful login lands on the dashboard, an expired stored session is cleared |
 | `api/endpoints.test.ts`       | Request sharing, failures not cached (so Retry really retries), different queries kept apart                                                                         |
+| `layout/SiteSelect.test.tsx`  | Shows the current site, keyboard navigation (arrows and Enter), Escape closes without changing the site                                                              |
 | `entries/Pagination.test.tsx` | Current page, disabled arrows, page changes                                                                                                                          |
 
 The network and sockets are mocked; tests never call the real backend.

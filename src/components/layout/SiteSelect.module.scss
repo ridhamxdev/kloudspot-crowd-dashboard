@@ -1,44 +1,173 @@
-.select {
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.root {
   position: relative;
-  display: inline-flex;
-  align-items: center;
   min-width: 0;
+}
+
+/* ---------- Trigger ---------- */
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 380px;
+  height: 44px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:hover {
+    border-color: var(--brand-600);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px var(--brand-100);
+  }
+}
+
+.triggerOpen {
+  border-color: var(--brand-600);
+  box-shadow: 0 0 0 3px var(--brand-100);
+
+  .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.pin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.label {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  overflow: hidden;
+  font-size: 12px;
   color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  svg {
-    position: absolute;
-    left: 10px;
-    pointer-events: none;
+.chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-3);
+  transition: transform 0.25s var(--ease-out);
+}
+
+/* ---------- Dropdown ---------- */
+
+.list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: max(100%, 340px);
+  max-width: calc(100vw - 24px);
+  max-height: 60vh;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top left;
+  animation: pop-in 0.18s var(--ease-out);
+
+  &:focus {
+    outline: none;
   }
+}
 
-  select {
-    max-width: 280px;
-    padding: 8px 32px 8px 32px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%235b666b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-        no-repeat right 10px center,
-      var(--surface);
-    color: var(--text);
-    font-weight: 500;
-    text-overflow: ellipsis;
-    appearance: none;
-    cursor: pointer;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
+.heading {
+  padding: 6px 10px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
 
-    &:hover {
-      border-color: var(--brand-600);
-    }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.12s;
+}
 
-    &:focus-visible {
-      outline: none;
-      border-color: var(--brand-600);
-      box-shadow: 0 0 0 3px var(--brand-100);
-    }
-  }
+.active {
+  background: var(--brand-50);
+}
+
+.option[aria-selected='true'] .name {
+  color: var(--brand-800);
+}
+
+.optionPin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  color: var(--text-2);
+}
+
+.option[aria-selected='true'] .optionPin {
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+
+.optionText {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.check {
+  flex: none;
+  margin-left: auto;
+  color: var(--brand-600);
 }
 
 .retry {
@@ -48,4 +177,37 @@
   background: var(--critical-bg);
   color: var(--critical);
   font-size: 13px;
+}
+
+/* ---------- Phones: compact trigger, full-width dropdown ---------- */
+
+@media (max-width: 640px) {
+  .root {
+    position: static; // anchor the dropdown to the top bar, not the narrow trigger
+    flex: 1;
+  }
+
+  .trigger {
+    width: 100%;
+    max-width: none;
+    height: 40px;
+  }
+
+  // The trigger is tight on phones: name only. Options keep their details.
+  .trigger .meta {
+    display: none;
+  }
+
+  .pin {
+    width: 26px;
+    height: 26px;
+  }
+
+  .list {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    top: calc(var(--topbar-h) - 4px);
+  }
 }

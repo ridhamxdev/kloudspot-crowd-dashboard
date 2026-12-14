@@ -49,7 +49,9 @@ export function KpiCard({ label, value, previous, format, compareLabel, loading,
             <TrendIcon direction={direction} />
             {change == null
               ? `No data for ${compareLabel}`
-              : `${Math.abs(change).toFixed(0)}% ${change >= 0 ? 'more' : 'less'} than ${compareLabel}`}
+              : direction === 'flat'
+                ? `Same as ${compareLabel}`
+                : `${Math.abs(change).toFixed(0)}% ${change > 0 ? 'more' : 'less'} than ${compareLabel}`}
           </p>
         </>
       )}

@@ -35,7 +35,7 @@ export function EntriesTable({ records, timezone }: { records: EntryRecord[]; ti
         <tbody>
           {records.map((r, i) => (
             <tr key={`${r.personId}-${r.entryUtc}`} style={{ '--i': i } as CSSProperties}>
-              <td>
+              <td className={styles.nameCell}>
                 <span className={styles.person}>
                   <span className={styles.avatar} style={{ '--h': hueFor(r.personId) } as CSSProperties} aria-hidden>
                     {initials(r.personName)}
@@ -46,10 +46,15 @@ export function EntriesTable({ records, timezone }: { records: EntryRecord[]; ti
                   </span>
                 </span>
               </td>
-              <td>{genderLabel(r.gender)}</td>
-              <td>{formatClock(r.entryUtc, timezone)}</td>
-              <td>{r.exitUtc ? formatClock(r.exitUtc, timezone) : <span className={styles.inside}>Inside</span>}</td>
-              <td className={styles.num}>{formatDwellShort(r.dwellMinutes)}</td>
+              {/* data-label feeds the stacked card layout on phones. */}
+              <td data-label="Sex">{genderLabel(r.gender)}</td>
+              <td data-label="Entry">{formatClock(r.entryUtc, timezone)}</td>
+              <td data-label="Exit">
+                {r.exitUtc ? formatClock(r.exitUtc, timezone) : <span className={styles.inside}>Inside</span>}
+              </td>
+              <td data-label="Dwell" className={styles.num}>
+                {formatDwellShort(r.dwellMinutes)}
+              </td>
             </tr>
           ))}
         </tbody>

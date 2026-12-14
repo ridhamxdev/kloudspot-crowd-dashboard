@@ -1,10 +1,15 @@
+@use '../../styles/motion' as *;
+
 .header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 24px;
   margin-bottom: 20px;
+}
+
+.heading {
+  min-width: 0;
 }
 
 .title {
@@ -13,53 +18,61 @@
 }
 
 .subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
   margin-top: 2px;
   font-size: 13px;
   color: var(--text-2);
 }
 
-.filters {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.tz {
+  color: var(--text-3);
+
+  &::before {
+    content: '·';
+    margin-right: 8px;
+  }
 }
 
+/* ---------- Filter bar: [📅 30 Oct 2026 ▾] [Today] ---------- */
+
+.filters {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex: none;
+}
+
+.date,
 .today {
-  padding: 8px 12px;
-  border: 0;
+  height: 40px;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--brand-700);
-  font-weight: 500;
+  background: var(--surface);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
 
   &:hover {
-    background: var(--brand-50);
+    border-color: var(--brand-600);
   }
 }
 
 /*
  * The visible pill shows a friendly label ("Today" / "30 Oct 2026"); the real
- * <input type="date"> sits invisibly on top so clicks open the native picker.
+ * <input type="date"> sits invisibly on top so a tap opens the native picker.
  */
 .date {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-width: 170px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  min-width: 180px;
+  padding: 0 12px;
   color: var(--text-2);
   cursor: pointer;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
-
-  &:hover {
-    border-color: var(--brand-600);
-  }
 
   &:focus-within {
     border-color: var(--brand-600);
@@ -69,6 +82,7 @@
   input {
     position: absolute;
     inset: 0;
+    width: 100%;
     opacity: 0;
     cursor: pointer;
 
@@ -83,7 +97,67 @@
   }
 }
 
+// A past date is an active filter: tint it so it's obvious the view isn't "today".
+.custom {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+  color: var(--brand-800);
+}
+
 .dateText {
+  flex: 1;
   color: var(--text);
   font-weight: 500;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--text-3);
+}
+
+.today {
+  padding: 0 14px;
+  color: var(--brand-700);
+  font-weight: 500;
+  animation: rise-in 0.25s var(--ease-out);
+
+  &:hover {
+    background: var(--brand-50);
+  }
+}
+
+/* ---------- Phones: title on top, filter bar full width ---------- */
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .tz {
+    flex-basis: 100%;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .date {
+    flex: 1;
+    min-width: 0;
+    height: 44px; // comfortable touch target
+  }
+
+  .today {
+    height: 44px;
+  }
 }

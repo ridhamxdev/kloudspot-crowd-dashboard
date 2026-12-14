@@ -79,3 +79,67 @@
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Phones: each visit becomes a compact card — name on top, then a 4-column
+ * strip of labelled values — so nothing needs horizontal scrolling.
+ */
+@media (max-width: 640px) {
+  .scroll {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .table {
+    display: block;
+    min-width: 0;
+
+    thead {
+      display: block;
+      // Visually hidden; cells carry their own labels via data-label.
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tbody {
+      display: grid;
+      gap: 10px;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+      font-size: 13px;
+      white-space: normal;
+
+      &[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-3);
+      }
+    }
+  }
+
+  .nameCell {
+    grid-column: 1 / -1;
+  }
+}
