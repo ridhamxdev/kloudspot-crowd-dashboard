@@ -66,6 +66,9 @@
 
 body {
   margin: 0;
+  // The closed alerts drawer waits off-screen to the right; `clip` (unlike
+  // `hidden`) stops it adding a horizontal scrollbar without breaking sticky.
+  overflow-x: clip;
   min-width: 320px;
   min-height: 100vh;
 }

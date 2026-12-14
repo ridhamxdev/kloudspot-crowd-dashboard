@@ -31,6 +31,9 @@ describe('initials', () => {
     expect(initials('Alice Johnson')).toBe('AJ')
     expect(initials('Dawn Schneider Jr.')).toBe('DS')
     expect(initials('Cher')).toBe('C')
+    expect(initials('Dr. Rafael Bradtke')).toBe('RB')
+    expect(initials("Christie O'Hara DVM")).toBe('CO')
+    expect(initials('Krista Beier V')).toBe('KB')
   })
 })
 

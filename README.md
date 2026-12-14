@@ -8,7 +8,7 @@ Built for the Kloudspot Frontend Software Engineer technical assessment.
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | **Live demo** | _add your Vercel URL here_                                                                                |
 | **Stack**     | React 19 · TypeScript (strict) · Vite · React Router · Axios · Recharts · Socket.IO client · SCSS Modules |
-| **Quality**   | ESLint · Prettier · Vitest + React Testing Library (27 tests)                                             |
+| **Quality**   | ESLint · Prettier · Vitest + React Testing Library (30 tests)                                             |
 
 ---
 
@@ -141,7 +141,14 @@ Each component sits next to its `.module.scss` file, and tests sit next to the c
             └── /login
 ```
 
-**Data fetching.** `useAsync` runs a request whenever its inputs change and aborts the previous one, so a slow response for an old site or date can never overwrite newer data. The Overview page loads seven endpoints in one `Promise.all`: today's and the comparison window's footfall, dwell and occupancy, plus demographics. That gives a single loading state and a single Retry.
+**Data fetching.** `useAsync` runs a request whenever its inputs change and stops listening to the previous one, so a slow response for an old site or date can never overwrite newer data. The Overview page is split into three independent sections: KPIs (footfall and dwell, today and the comparison window), occupancy (one 2-day request split locally into today and yesterday) and demographics. Each section loads, fails and retries on its own, so one slow endpoint doesn't hold back the rest.
+
+**Slow backend.** Under load, the staging analytics endpoints take 30–60 seconds per call, and the server keeps working on a request even after the browser cancels it. So:
+
+- identical requests share one in-flight call, and results are kept for 2 minutes. This covers React StrictMode's double effects, switching back to a site, and revisiting a page.
+- "now" is rounded to the minute, so repeated loads produce identical, cacheable queries.
+- the timeout is 90 seconds.
+- after 6 seconds of loading, a notice says the data server is slow, so the page doesn't look broken.
 
 **Timezones.** The API works in UTC epoch milliseconds, but "today" means today **in the site's timezone**: Dubai, Los Angeles and Bengaluru all differ. `lib/time.ts` converts a local date into a UTC window using `Intl` and handles daylight-saving changes; for example, 1 Nov in Los Angeles is a 25-hour day. Axis labels and table times use the site's timezone too, never the browser's.
 
@@ -193,6 +200,7 @@ npm run test
 | `lib/format.test.ts`          | Dwell formats, percent change with a zero baseline, initials, pagination ellipses                                                                                    |
 | `live/normalise.test.ts`      | Socket payload parsing, alternative field names, rejecting bad payloads                                                                                              |
 | `test/auth.test.tsx`          | Redirect to login, empty-field validation, server error shown inline, password toggle, successful login lands on the dashboard, an expired stored session is cleared |
+| `api/endpoints.test.ts`       | Request sharing, failures not cached (so Retry really retries), different queries kept apart                                                                         |
 | `entries/Pagination.test.tsx` | Current page, disabled arrows, page changes                                                                                                                          |
 
 The network and sockets are mocked; tests never call the real backend.
@@ -212,7 +220,7 @@ To point at another backend, set `VITE_API_BASE_URL` in the host's environment v
 | Decision                                           | Why                                                                                                           |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | **Context + hooks** instead of Redux               | State is small: the session, two filters and one socket feed. Context keeps it explicit with no extra library |
-| **Custom `useAsync`** instead of a data library    | Seven endpoints, no mutations; abort and retry take about 50 lines                                            |
+| **Custom `useAsync`** instead of a data library    | Five read-only endpoints; cancellation, retry and a small shared request cache take about 100 lines           |
 | **SCSS Modules**                                   | Locally scoped styles, tokens as CSS variables, no runtime cost                                               |
 | **CSS animations** instead of an animation library | Every effect here is achievable in CSS, and reduced motion can be handled in one place                        |
 | **Filters in the URL**                             | Views can be shared and bookmarked, and the back button works                                                 |
@@ -223,6 +231,7 @@ To point at another backend, set `VITE_API_BASE_URL` in the host's environment v
 ## Known limitations
 
 - **Live events weren't observed during development.** The staging simulator was idle, and the test accounts can't start it (`403`). Socket handling follows the event names `alert` and `live_occupancy` and defensively accepts several payload variants (see `docs/API_NOTES.md`).
+- **The staging API is slow under load** (30–60 s per analytics call when other candidates are using it). The UI loads section by section and says when the server is slow, but the first load can still take about a minute.
 - **Historical data currently ends on 30 Oct 2026**, so "Today" shows the empty state; use _Jump to latest data_.
 - The JWT can't be refreshed; the API has no refresh endpoint, so users log in again after 1 hour.
 - Arabic and English language switching (shown in the design) is out of scope.

@@ -1,6 +1,6 @@
 import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { configureAuth } from '../api/client'
-import { login as loginRequest } from '../api/endpoints'
+import { clearAnalyticsCache, login as loginRequest } from '../api/endpoints'
 import { decodeToken, isExpired, type TokenClaims } from './jwt'
 
 /*
@@ -43,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback((reason: LogoutReason = 'manual') => {
     sessionStorage.removeItem(STORAGE_KEY)
+    clearAnalyticsCache()
     setToken(null)
     setLogoutReason(reason)
   }, [])

@@ -11,7 +11,7 @@ import type {
   Site,
 } from './types'
 
-/** One typed function per backend endpoint. Every call accepts an AbortSignal. */
+/** One typed function per backend endpoint. */
 
 export async function login(email: string, password: string) {
   const { data } = await api.post<{ token: string }>('/auth/login', { email, password })
@@ -23,29 +23,41 @@ export async function getSites(signal?: AbortSignal) {
   return data
 }
 
-export async function getFootfall(q: RangeQuery, signal?: AbortSignal) {
-  const { data } = await api.post<FootfallResponse>('/analytics/footfall', q, { signal })
-  return data
+/*
+ * Analytics calls are slow on the staging server (30–60 s each under load),
+ * and the server keeps working on a request even after the browser aborts it.
+ * So identical requests share one in-flight promise, and results are kept for
+ * a short while. That makes React StrictMode's double effects, switching back
+ * to a site, or revisiting a page reuse the work instead of re-queueing it.
+ *
+ * Callers stop listening when they unmount (see `useAsync`); the shared request
+ * itself is not aborted, because another caller may still be waiting for it.
+ */
+const CACHE_TTL_MS = 2 * 60_000
+const cache = new Map<string, { at: number; promise: Promise<unknown> }>()
+
+function cachedPost<T>(path: string, body: object): Promise<T> {
+  const key = `${path} ${JSON.stringify(body)}`
+  const hit = cache.get(key)
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.promise as Promise<T>
+  const promise = api.post<T>(path, body).then((res) => res.data)
+  cache.set(key, { at: Date.now(), promise })
+  promise.catch(() => cache.delete(key)) // never cache failures, so Retry really retries
+  return promise
 }
 
-export async function getDwell(q: RangeQuery, signal?: AbortSignal) {
-  const { data } = await api.post<DwellResponse>('/analytics/dwell', q, { signal })
-  return data
+/** Drops cached analytics (called on logout). */
+export function clearAnalyticsCache() {
+  cache.clear()
 }
 
-export async function getOccupancy(q: RangeQuery, signal?: AbortSignal) {
-  const { data } = await api.post<BucketResponse<OccupancyBucket>>('/analytics/occupancy', q, { signal })
-  return data
-}
+export const getFootfall = (q: RangeQuery) => cachedPost<FootfallResponse>('/analytics/footfall', q)
 
-export async function getDemographics(q: RangeQuery, signal?: AbortSignal) {
-  const { data } = await api.post<BucketResponse<DemographicsBucket>>('/analytics/demographics', q, {
-    signal,
-  })
-  return data
-}
+export const getDwell = (q: RangeQuery) => cachedPost<DwellResponse>('/analytics/dwell', q)
 
-export async function getEntries(q: EntriesQuery, signal?: AbortSignal) {
-  const { data } = await api.post<EntriesResponse>('/analytics/entry-exit', q, { signal })
-  return data
-}
+export const getOccupancy = (q: RangeQuery) => cachedPost<BucketResponse<OccupancyBucket>>('/analytics/occupancy', q)
+
+export const getDemographics = (q: RangeQuery) =>
+  cachedPost<BucketResponse<DemographicsBucket>>('/analytics/demographics', q)
+
+export const getEntries = (q: EntriesQuery) => cachedPost<EntriesResponse>('/analytics/entry-exit', q)

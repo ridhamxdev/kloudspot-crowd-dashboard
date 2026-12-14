@@ -32,10 +32,10 @@ export function percentChange(current: number, previous: number): number | null 
 
 /** Two-letter avatar initials: "Alice Johnson" → "AJ". */
 export function initials(name: string): string {
+  // Ignore titles and suffixes ("Dr.", "Jr.", "DVM") so initials reflect the actual name.
   const words = name
-    .replace(/\b(Jr|Sr|II|III|IV)\.?$/i, '')
-    .trim()
     .split(/\s+/)
+    .filter((w) => w && !/^(dr|mr|mrs|ms|miss|prof|jr|sr|ii|iii|iv|v|md|dds|dvm|phd)\.?$/i.test(w))
   const first = words[0]?.[0] ?? '?'
   const last = words.length > 1 ? words[words.length - 1][0] : ''
   return (first + last).toUpperCase()

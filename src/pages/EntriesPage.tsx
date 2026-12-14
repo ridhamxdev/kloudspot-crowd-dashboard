@@ -6,6 +6,7 @@ import { Pagination } from '../components/entries/Pagination'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Panel } from '../components/ui/Panel'
 import { Skeleton } from '../components/ui/Skeleton'
+import { SlowNotice } from '../components/ui/SlowNotice'
 import { StateMessage } from '../components/ui/StateMessage'
 import { useDashboard } from '../dashboard/DashboardContext'
 import { useLatestActivityDate } from '../dashboard/useOverview'
@@ -36,7 +37,7 @@ function EntriesView({ site, date, range }: { site: Site; date: string; range: {
   const { setDate } = useDashboard()
   const [page, setPage] = useState(1)
   const { data, loading, error, reload } = useAsync(
-    (signal) => getEntries({ siteId: site.siteId, ...range, pageNumber: page, pageSize: PAGE_SIZE }, signal),
+    () => getEntries({ siteId: site.siteId, ...range, pageNumber: page, pageSize: PAGE_SIZE }),
     [site.siteId, range.fromUtc, range.toUtc, page],
   )
   const empty = data?.records.length === 0
@@ -51,7 +52,13 @@ function EntriesView({ site, date, range }: { site: Site; date: string; range: {
       </Panel>
     )
 
-  if (!data) return <Skeleton height={480} />
+  if (!data)
+    return (
+      <>
+        <SlowNotice loading={loading} />
+        <Skeleton height={480} />
+      </>
+    )
 
   if (empty)
     return (
@@ -71,6 +78,7 @@ function EntriesView({ site, date, range }: { site: Site; date: string; range: {
 
   return (
     <section className={`${styles.wrap} stagger`} aria-busy={loading}>
+      <SlowNotice loading={loading} />
       <p className={styles.summary}>
         {formatInt(data.totalRecords)} visits · page {formatInt(page)} of {formatInt(data.totalPages)}
       </p>
