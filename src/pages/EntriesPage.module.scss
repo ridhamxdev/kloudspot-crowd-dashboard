@@ -2,8 +2,46 @@
   display: block;
 }
 
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    border-color 0.2s,
+    transform 0.2s var(--ease-out);
+
+  &:hover {
+    border-color: var(--brand-600);
+    transform: translateY(-1px);
+  }
+
+  &:active svg {
+    transform: translateY(2px);
+  }
+
+  svg {
+    transition: transform 0.2s;
+  }
+}
+
 .summary {
-  margin-bottom: 10px;
   font-size: 13px;
   color: var(--text-2);
 }

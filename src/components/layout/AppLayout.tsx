@@ -121,7 +121,7 @@ export function AppLayout() {
           <SiteSelect />
           <div className={styles.topActions}>
             <ThemeToggle />
-            <AlertsDrawer siteId={site?.siteId} timezone={site?.timezone ?? 'UTC'} />
+            <AlertsDrawer site={site} />
             <span className={styles.avatar} title={user?.name ?? user?.email}>
               {(user?.name ?? user?.email ?? '?').slice(0, 1).toUpperCase()}
             </span>

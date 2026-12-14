@@ -8,7 +8,7 @@ Built for the Kloudspot Frontend Software Engineer technical assessment.
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | **Live demo** | **https://kloudspot-crowd-dashboard-omega.vercel.app**                                                    |
 | **Stack**     | React 19 · TypeScript (strict) · Vite · React Router · Axios · Recharts · Socket.IO client · SCSS Modules |
-| **Quality**   | ESLint · Prettier · Vitest + React Testing Library (33 tests)                                             |
+| **Quality**   | ESLint · Prettier · Vitest + React Testing Library (39 tests)                                             |
 
 ---
 
@@ -48,10 +48,13 @@ Built for the Kloudspot Frontend Software Engineer technical assessment.
 **Crowd Entries**
 
 - Paginated table (10 per page) with visitor, sex, entry, exit and dwell time. Visitors still inside are labelled **Inside**.
+- **Export page (CSV):** formula-safe, Excel-friendly (UTF-8 BOM), with times in the site's timezone.
 - On phones, each row becomes a compact labelled card, so there's no sideways scrolling.
 - Pagination with ellipses (`‹ 1 2 3 4 … 500 ›`). The current page stays visible, dimmed, while the next one loads, so the layout doesn't jump.
 
 **Real-time (Socket.IO)**
+
+- **Event replay (demo):** the staging simulator is often idle, so the alerts drawer can replay a site's latest _recorded_ entries and exits through the same alert pipeline. Each replayed alert is labelled **Replay**, a progress bar shows playback, and live occupancy is never altered.
 
 - `alert` events appear in a slide-in **Alerts drawer**. Each shows a severity badge (High, Medium or Low); the bell shows an unread count and wiggles when a new alert arrives.
 - `live_occupancy` events update the Live Occupancy card in place, with no polling.
@@ -212,6 +215,8 @@ npm run test
 | `test/auth.test.tsx`          | Redirect to login, empty-field validation, server error shown inline, password toggle, successful login lands on the dashboard, an expired stored session is cleared |
 | `api/endpoints.test.ts`       | Request sharing, failures not cached (so Retry really retries), different queries kept apart                                                                         |
 | `layout/SiteSelect.test.tsx`  | Shows the current site, keyboard navigation (arrows and Enter), Escape closes without changing the site                                                              |
+| `lib/csv.test.ts`             | CSV quoting, formula-injection guard, line endings                                                                                                                   |
+| `live/replay.test.ts`         | Replay events built from records, oldest first, flagged as replay, capped                                                                                            |
 | `entries/Pagination.test.tsx` | Current page, disabled arrows, page changes                                                                                                                          |
 
 The network and sockets are mocked; tests never call the real backend.

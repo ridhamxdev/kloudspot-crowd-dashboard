@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import type { Site } from '../../api/types'
 import { useLive } from '../../live/LiveContext'
 import { formatClock } from '../../lib/time'
 import { BellIcon, CloseIcon, PinIcon } from './icons'
 import styles from './AlertsDrawer.module.scss'
 
-const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: '2-digit', year: 'numeric' })
+/** "October 30, 2026" in the site's zone (not the browser's). */
+const formatDay = (utc: number, timeZone: string) =>
+  new Intl.DateTimeFormat('en-US', { timeZone, month: 'long', day: '2-digit', year: 'numeric' }).format(utc)
 
 /**
  * Bell + slide-in drawer listing real-time `alert` events for the selected site.
  * The bell shows an unread count and wiggles when a new alert arrives.
  */
-export function AlertsDrawer({ siteId, timezone }: { siteId?: string; timezone: string }) {
-  const { alerts, unread, markAllRead, status } = useLive()
+export function AlertsDrawer({ site }: { site: Site | null }) {
+  const { alerts, unread, markAllRead, status, replay, startReplay, stopReplay } = useLive()
+  const siteId = site?.siteId
+  const timezone = site?.timezone ?? 'UTC'
+  const replaying = replay.status === 'loading' || replay.status === 'playing'
   const [open, setOpen] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
   const bellRef = useRef<HTMLButtonElement>(null)
@@ -78,6 +84,34 @@ export function AlertsDrawer({ siteId, timezone }: { siteId?: string; timezone: 
               </button>
             </header>
 
+            {/* Demo aid: the backend simulator is often idle, so offer a clearly labelled replay. */}
+            <div className={styles.replay}>
+              <p>
+                {replay.status === 'loading'
+                  ? 'Loading recorded activity… (the data server can be slow)'
+                  : replay.status === 'playing'
+                    ? `Replaying recorded events · ${replay.played}/${replay.total}`
+                    : replay.status === 'error'
+                      ? replay.error
+                      : 'No live events? Replay this site’s latest recorded activity.'}
+              </p>
+              <button
+                type="button"
+                className={styles.replayButton}
+                onClick={() => (replaying ? stopReplay() : site && startReplay(site))}
+                disabled={!site}
+              >
+                {replaying ? '■ Stop' : '▶ Replay'}
+              </button>
+              {replay.status === 'playing' && (
+                <span
+                  className={styles.replayProgress}
+                  style={{ transform: `scaleX(${replay.total ? replay.played / replay.total : 0})` }}
+                  aria-hidden
+                />
+              )}
+            </div>
+
             {siteAlerts.length === 0 ? (
               <p className={styles.empty}>
                 No alerts yet. Entry and exit alerts for this site appear here in real time.
@@ -91,7 +125,8 @@ export function AlertsDrawer({ siteId, timezone }: { siteId?: string; timezone: 
                     style={{ '--i': Math.min(i, 10) } as CSSProperties}
                   >
                     <p className={styles.time}>
-                      {dateFmt.format(a.ts)} <strong>{formatClock(a.ts, timezone)}</strong>
+                      {formatDay(a.ts, timezone)} <strong>{formatClock(a.ts, timezone)}</strong>
+                      {a.replay && <span className={styles.replayTag}>Replay</span>}
                     </p>
                     <p className={styles.what}>
                       {a.personName ?? 'Visitor'} {a.action === 'entry' ? 'Entered' : 'Exited'}

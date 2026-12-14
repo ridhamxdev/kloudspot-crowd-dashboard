@@ -104,6 +104,8 @@ export interface LiveAlert {
   personName?: string
   action: 'entry' | 'exit'
   severity: Severity
+  /** Played back from recorded data (demo), not pushed live by the server. */
+  replay?: boolean
 }
 
 /** Socket.IO `live_occupancy` event, after normalisation. */
